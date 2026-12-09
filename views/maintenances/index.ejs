@@ -1,0 +1,95 @@
+<%- include('../partials/header') %>
+<%- include('../partials/sidebar') %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h4 class="fw-bold mb-1">Modul 3: Log Pemeliharaan Aset TI</h4>
+    <p class="text-muted small mb-0">Riwayat pengecekan, keluhan kerusakan, dan tindakan perbaikan perangkat TI</p>
+  </div>
+  <% if (currentUser && currentUser.role === 'admin') { %>
+    <a href="/maintenances/create" class="btn btn-primary btn-sm">+ Catat Pemeliharaan</a>
+  <% } %>
+</div>
+
+<!-- Form Pencarian dan Filter Status -->
+<div class="card border-0 shadow-sm mb-3">
+  <div class="card-body py-3">
+    <form action="/maintenances" method="GET" class="row g-2 align-items-center">
+      <div class="col-md-6">
+        <input type="text" class="form-control form-control-sm" name="search"
+               value="<%= filters.search %>" placeholder="Cari kode aset, nama perangkat, atau keluhan...">
+      </div>
+      <div class="col-md-4">
+        <select name="status" class="form-select form-select-sm">
+          <option value="">-- Semua Status Pemeliharaan --</option>
+          <option value="Proses" <%= filters.status === 'Proses' ? 'selected' : '' %>>Proses</option>
+          <option value="Selesai" <%= filters.status === 'Selesai' ? 'selected' : '' %>>Selesai</option>
+        </select>
+      </div>
+      <div class="col-md-2 d-flex gap-1">
+        <button type="submit" class="btn btn-dark btn-sm w-100">Filter</button>
+        <a href="/maintenances" class="btn btn-outline-secondary btn-sm">Reset</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Tabel Daftar Log Pemeliharaan -->
+<div class="card border-0 shadow-sm">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Tanggal</th>
+            <th>Perangkat TI</th>
+            <th>Keluhan / Masalah</th>
+            <th>Tindakan Perbaikan</th>
+            <th>Status</th>
+            <th>PIC Pencatat</th>
+            <% if (currentUser && currentUser.role === 'admin') { %>
+              <th class="text-end">Aksi</th>
+            <% } %>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (maintenances.length === 0) { %>
+            <tr>
+              <td colspan="<%= currentUser && currentUser.role === 'admin' ? 7 : 6 %>" class="text-center text-muted py-4">
+                Belum ada catatan log pemeliharaan yang sesuai.
+              </td>
+            </tr>
+          <% } else { %>
+            <% maintenances.forEach((item) => { %>
+              <tr>
+                <td class="text-nowrap"><%= item.maintenance_date %></td>
+                <td>
+                  <span class="badge bg-dark"><%= item.asset_code %></span>
+                  <div class="fw-semibold small mt-1"><%= item.asset_name %></div>
+                </td>
+                <td><%= item.issue_description %></td>
+                <td><%= item.action_taken || '-' %></td>
+                <td>
+                  <span class="badge <%= item.status === 'Selesai' ? 'bg-success' : 'bg-warning text-dark' %>">
+                    <%= item.status %>
+                  </span>
+                </td>
+                <td><%= item.pic_name || '-' %></td>
+                <% if (currentUser && currentUser.role === 'admin') { %>
+                  <td class="text-end text-nowrap">
+                    <a href="/maintenances/<%= item.id %>/edit" class="btn btn-sm btn-outline-warning">Edit</a>
+                    <form action="/maintenances/<%= item.id %>/delete" method="POST" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus log pemeliharaan ini?');">
+                      <button type="submit" class="btn btn-sm btn-outline-danger">Hapus</button>
+                    </form>
+                  </td>
+                <% } %>
+              </tr>
+            <% }) %>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

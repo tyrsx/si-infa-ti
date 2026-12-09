@@ -1,0 +1,82 @@
+<%- include('../partials/header') %>
+<%- include('../partials/sidebar') %>
+
+<div class="mb-4">
+  <h4 class="fw-bold mb-1"><%= mode === 'create' ? 'Tambah Aset Infrastruktur TI' : 'Edit Aset Infrastruktur TI' %></h4>
+  <p class="text-muted small mb-0">Isi detail perangkat infrastruktur TI yang akan dicatat dalam inventaris</p>
+</div>
+
+<div class="card border-0 shadow-sm" style="max-width: 700px;">
+  <div class="card-body p-4">
+    <% if (error) { %>
+      <div class="alert alert-danger py-2 small"><%= error %></div>
+    <% } %>
+
+    <form action="<%= mode === 'create' ? '/assets' : '/assets/' + asset.id + '/update' %>" method="POST">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label for="asset_code" class="form-label">Kode Aset <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" id="asset_code" name="asset_code"
+                 value="<%= asset.asset_code || '' %>" placeholder="Contoh: TI-NET-002" required>
+        </div>
+
+        <div class="col-md-6">
+          <label for="category" class="form-label">Kategori Infrastruktur <span class="text-danger">*</span></label>
+          <select class="form-select" id="category" name="category" required>
+            <% const categories = ['Jaringan', 'Komputer/Server', 'Multimedia', 'Peripheral']; %>
+            <% categories.forEach((cat) => { %>
+              <option value="<%= cat %>" <%= asset.category === cat ? 'selected' : '' %>><%= cat %></option>
+            <% }) %>
+          </select>
+        </div>
+
+        <div class="col-md-6">
+          <label for="asset_name" class="form-label">Nama Perangkat <span class="text-danger">*</span></label>
+          <input type="text" class="form-control" id="asset_name" name="asset_name"
+                 value="<%= asset.asset_name || '' %>" placeholder="Contoh: Access Point UniFi" required>
+        </div>
+
+        <div class="col-md-6">
+          <label for="brand_model" class="form-label">Merk / Tipe Model</label>
+          <input type="text" class="form-control" id="brand_model" name="brand_model"
+                 value="<%= asset.brand_model || '' %>" placeholder="Contoh: Ubiquiti U6-Pro">
+        </div>
+
+        <div class="col-md-6">
+          <label for="condition_status" class="form-label">Status Kondisi <span class="text-danger">*</span></label>
+          <select class="form-select" id="condition_status" name="condition_status" required>
+            <% const statuses = ['Baik', 'Pemeliharaan', 'Rusak']; %>
+            <% statuses.forEach((st) => { %>
+              <option value="<%= st %>" <%= asset.condition_status === st ? 'selected' : '' %>><%= st %></option>
+            <% }) %>
+          </select>
+        </div>
+
+        <div class="col-md-6">
+          <label for="location_id" class="form-label">Lokasi Penempatan</label>
+          <select class="form-select" id="location_id" name="location_id">
+            <option value="">-- Belum Ditempatkan --</option>
+            <% locations.forEach((loc) => { %>
+              <option value="<%= loc.id %>" <%= String(asset.location_id) === String(loc.id) ? 'selected' : '' %>>
+                <%= loc.location_code %> - <%= loc.location_name %>
+              </option>
+            <% }) %>
+          </select>
+        </div>
+
+        <div class="col-12">
+          <label for="notes" class="form-label">Catatan Tambahan</label>
+          <textarea class="form-control" id="notes" name="notes" rows="3"
+                    placeholder="Spesifikasi singkat atau keterangan posisi rak/meja"><%= asset.notes || '' %></textarea>
+        </div>
+      </div>
+
+      <div class="d-flex gap-2 mt-4">
+        <button type="submit" class="btn btn-primary">Simpan Data Aset</button>
+        <a href="/assets" class="btn btn-outline-secondary">Batal</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

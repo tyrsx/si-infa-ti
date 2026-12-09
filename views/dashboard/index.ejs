@@ -1,16 +1,100 @@
 <%- include('../partials/header') %>
 <%- include('../partials/sidebar') %>
 
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h4 class="fw-bold mb-1">Dashboard Ringkasan Infrastruktur TI</h4>
+    <p class="text-muted small mb-0">Pemantauan status aset dan aktivitas pemeliharaan Lab & Kampus</p>
+  </div>
+</div>
+
+<!-- Kartu Ringkasan Statistik -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="card border-0 shadow-sm h-100">
+      <div class="card-body">
+        <p class="text-muted small mb-1">Total Aset TI</p>
+        <h3 class="fw-bold mb-0"><%= summary.assetStats.total_assets %></h3>
+        <span class="small text-secondary">Tersebar di <%= summary.totalLocations %> lokasi</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3">
+    <div class="card border-0 shadow-sm h-100 border-start border-success border-4">
+      <div class="card-body">
+        <p class="text-muted small mb-1">Kondisi Baik / Aktif</p>
+        <h3 class="fw-bold text-success mb-0"><%= summary.assetStats.total_baik %></h3>
+        <span class="small text-secondary">Siap operasional</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3">
+    <div class="card border-0 shadow-sm h-100 border-start border-warning border-4">
+      <div class="card-body">
+        <p class="text-muted small mb-1">Dalam Pemeliharaan</p>
+        <h3 class="fw-bold text-warning mb-0"><%= summary.assetStats.total_pemeliharaan %></h3>
+        <span class="small text-secondary"><%= summary.activeMaintenances %> tiket proses aktif</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-sm-6 col-xl-3">
+    <div class="card border-0 shadow-sm h-100 border-start border-danger border-4">
+      <div class="card-body">
+        <p class="text-muted small mb-1">Kondisi Rusak</p>
+        <h3 class="fw-bold text-danger mb-0"><%= summary.assetStats.total_rusak %></h3>
+        <span class="small text-secondary">Perlu tindak lanjut</span>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Tabel 5 Aktivitas Pemeliharaan Terbaru -->
 <div class="card border-0 shadow-sm">
-  <div class="card-body">
-    <h5 class="card-title mb-2">Selamat Datang di SI-INFA TI</h5>
-    <p class="text-muted mb-3">
-      Anda berhasil login sebagai <strong><%= currentUser.full_name %></strong>
-      dengan hak akses <span class="badge bg-info text-dark text-uppercase"><%= currentUser.role %></span>.
-    </p>
-    <p class="small text-secondary mb-0">
-      Tahap 3A (Koneksi PostgreSQL, Seeder, Autentikasi Hash, & Middleware Peran) telah aktif.
-    </p>
+  <div class="card-header bg-white py-3 d-flex justify-content-between align-items-center">
+    <h6 class="fw-bold mb-0">5 Aktivitas Pemeliharaan Terbaru</h6>
+    <a href="/maintenances" class="btn btn-sm btn-outline-primary">Lihat Semua Log</a>
+  </div>
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Tanggal</th>
+            <th>Kode & Nama Perangkat</th>
+            <th>Keluhan / Masalah</th>
+            <th>Status</th>
+            <th>PIC</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (summary.recentMaintenances.length === 0) { %>
+            <tr>
+              <td colspan="5" class="text-center text-muted py-4">Belum ada catatan pemeliharaan.</td>
+            </tr>
+          <% } else { %>
+            <% summary.recentMaintenances.forEach((item) => { %>
+              <tr>
+                <td><%= item.maintenance_date %></td>
+                <td>
+                  <strong><%= item.asset_code %></strong><br>
+                  <span class="small text-muted"><%= item.asset_name %></span>
+                </td>
+                <td><%= item.issue_description %></td>
+                <td>
+                  <span class="badge <%= item.status === 'Selesai' ? 'bg-success' : 'bg-warning text-dark' %>">
+                    <%= item.status %>
+                  </span>
+                </td>
+                <td><%= item.pic_name || '-' %></td>
+              </tr>
+            <% }) %>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
   </div>
 </div>
 

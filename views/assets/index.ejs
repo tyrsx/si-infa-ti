@@ -1,0 +1,111 @@
+<%- include('../partials/header') %>
+<%- include('../partials/sidebar') %>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <div>
+    <h4 class="fw-bold mb-1">Modul 2: Aset Infrastruktur TI</h4>
+    <p class="text-muted small mb-0">Inventaris perangkat jaringan, komputer/server, multimedia, dan peripheral kampus</p>
+  </div>
+  <% if (currentUser && currentUser.role === 'admin') { %>
+    <a href="/assets/create" class="btn btn-primary btn-sm">+ Tambah Aset TI</a>
+  <% } %>
+</div>
+
+<!-- Form Pencarian dan Filter -->
+<div class="card border-0 shadow-sm mb-3">
+  <div class="card-body py-3">
+    <form action="/assets" method="GET" class="row g-2 align-items-center">
+      <div class="col-md-4">
+        <input type="text" class="form-control form-control-sm" name="search"
+               value="<%= filters.search %>" placeholder="Cari kode atau nama perangkat...">
+      </div>
+      <div class="col-md-3">
+        <select name="status" class="form-select form-select-sm">
+          <option value="">-- Semua Kondisi --</option>
+          <option value="Baik" <%= filters.status === 'Baik' ? 'selected' : '' %>>Baik</option>
+          <option value="Pemeliharaan" <%= filters.status === 'Pemeliharaan' ? 'selected' : '' %>>Pemeliharaan</option>
+          <option value="Rusak" <%= filters.status === 'Rusak' ? 'selected' : '' %>>Rusak</option>
+        </select>
+      </div>
+      <div class="col-md-3">
+        <select name="location_id" class="form-select form-select-sm">
+          <option value="">-- Semua Lokasi --</option>
+          <% locations.forEach((loc) => { %>
+            <option value="<%= loc.id %>" <%= String(filters.location_id) === String(loc.id) ? 'selected' : '' %>>
+              <%= loc.location_code %> - <%= loc.location_name %>
+            </option>
+          <% }) %>
+        </select>
+      </div>
+      <div class="col-md-2 d-flex gap-1">
+        <button type="submit" class="btn btn-dark btn-sm w-100">Filter</button>
+        <a href="/assets" class="btn btn-outline-secondary btn-sm">Reset</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Tabel Daftar Aset -->
+<div class="card border-0 shadow-sm">
+  <div class="card-body p-0">
+    <div class="table-responsive">
+      <table class="table table-hover align-middle mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Kode Aset</th>
+            <th>Nama Perangkat</th>
+            <th>Kategori</th>
+            <th>Lokasi Penempatan</th>
+            <th>Kondisi</th>
+            <th class="text-end">Aksi</th>
+          </tr>
+        </thead>
+        <tbody>
+          <% if (assets.length === 0) { %>
+            <tr>
+              <td colspan="6" class="text-center text-muted py-4">Tidak ada data aset yang sesuai.</td>
+            </tr>
+          <% } else { %>
+            <% assets.forEach((item) => { %>
+              <tr>
+                <td><span class="badge bg-dark"><%= item.asset_code %></span></td>
+                <td>
+                  <div class="fw-semibold"><%= item.asset_name %></div>
+                  <div class="small text-muted"><%= item.brand_model || '-' %></div>
+                </td>
+                <td><%= item.category %></td>
+                <td>
+                  <% if (item.location_name) { %>
+                    <span class="small fw-semibold"><%= item.location_code %></span> - <span class="small"><%= item.location_name %></span>
+                  <% } else { %>
+                    <span class="text-muted small">Belum ditempatkan</span>
+                  <% } %>
+                </td>
+                <td>
+                  <% if (item.condition_status === 'Baik') { %>
+                    <span class="badge bg-success">Baik</span>
+                  <% } else if (item.condition_status === 'Pemeliharaan') { %>
+                    <span class="badge bg-warning text-dark">Pemeliharaan</span>
+                  <% } else { %>
+                    <span class="badge bg-danger">Rusak</span>
+                  <% } %>
+                </td>
+                <td class="text-end">
+                  <a href="/assets/<%= item.id %>" class="btn btn-sm btn-outline-info">Detail</a>
+                  <% if (currentUser && currentUser.role === 'admin') { %>
+                    <a href="/assets/<%= item.id %>/edit" class="btn btn-sm btn-outline-warning">Edit</a>
+                    <form action="/assets/<%= item.id %>/delete" method="POST" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus aset ini?');">
+                      <button type="submit" class="btn btn-sm btn-outline-danger">Hapus</button>
+                    </form>
+                  <% } %>
+                </td>
+              </tr>
+            <% }) %>
+          <% } %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

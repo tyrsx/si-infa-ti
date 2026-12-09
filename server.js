@@ -3,11 +3,18 @@ const session = require('express-session');
 const path = require('path');
 require('dotenv').config();
 
-const { isAuthenticated, attachUserToViews } = require('./middlewares/authMiddleware');
+const { attachUserToViews } = require('./middlewares/authMiddleware');
 const authRoutes = require('./routes/authRoutes');
+const dashboardRoutes = require('./routes/dashboardRoutes');
+const locationRoutes = require('./routes/locationRoutes');
+const assetRoutes = require('./routes/assetRoutes');
+const maintenanceRoutes = require('./routes/maintenanceRoutes');
 
 const app = express();
 const PORT = process.env.PORT || 3000;
+
+// Mengaktifkan trust proxy agar sesi berjalan optimal di belakang Nginx reverse proxy (VM Proxmox)
+app.set('trust proxy', 1);
 
 // Konfigurasi template engine EJS
 app.set('view engine', 'ejs');
@@ -17,13 +24,18 @@ app.set('views', path.join(__dirname, 'views'));
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
-// Konfigurasi manajemen sesi login
+// Konfigurasi manajemen sesi login dengan opsi keamanan cookie
 app.use(
   session({
     secret: process.env.SESSION_SECRET,
     resave: false,
     saveUninitialized: false,
-    cookie: { maxAge: 1000 * 60 * 60 * 4 }, // Sesi berlaku 4 jam
+    cookie: {
+      httpOnly: true,
+      sameSite: 'lax',
+      secure: process.env.COOKIE_SECURE === 'true', // Set true hanya jika menggunakan HTTPS
+      maxAge: 1000 * 60 * 60 * 4, // Sesi berlaku 4 jam
+    },
   })
 );
 
@@ -38,13 +50,17 @@ app.get('/', (req, res) => {
   return res.redirect('/login');
 });
 
-// Rute autentikasi (login & logout)
+// Pendaftaran seluruh rute utama aplikasi
 app.use('/', authRoutes);
+app.use('/dashboard', dashboardRoutes);
+app.use('/locations', locationRoutes);
+app.use('/assets', assetRoutes);
+app.use('/maintenances', maintenanceRoutes);
 
-// Rute dashboard sementara untuk pengujian Tahap 3A
-app.get('/dashboard', isAuthenticated, (req, res) => {
-  res.render('dashboard/index', {
-    title: 'Dashboard - SI-INFA TI',
+// Penanganan Error 404 untuk rute yang tidak ditemukan
+app.use((req, res) => {
+  res.status(404).render('errors/404', {
+    title: '404 Halaman Tidak Ditemukan - SI-INFA TI',
   });
 });
 

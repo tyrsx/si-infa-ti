@@ -1,0 +1,66 @@
+<%- include('../partials/header') %>
+<%- include('../partials/sidebar') %>
+
+<div class="mb-4">
+  <h4 class="fw-bold mb-1"><%= mode === 'create' ? 'Catat Log Pemeliharaan Baru' : 'Edit Log Pemeliharaan' %></h4>
+  <p class="text-muted small mb-0">
+    Status log pemeliharaan akan otomatis menyinkronkan status kondisi pada data aset terkait
+  </p>
+</div>
+
+<div class="card border-0 shadow-sm" style="max-width: 700px;">
+  <div class="card-body p-4">
+    <% if (error) { %>
+      <div class="alert alert-danger py-2 small"><%= error %></div>
+    <% } %>
+
+    <form action="<%= mode === 'create' ? '/maintenances' : '/maintenances/' + maintenance.id + '/update' %>" method="POST">
+      <div class="row g-3">
+        <div class="col-md-12">
+          <label for="asset_id" class="form-label">Perangkat Infrastruktur TI <span class="text-danger">*</span></label>
+          <select class="form-select" id="asset_id" name="asset_id" required>
+            <option value="">-- Pilih Perangkat TI --</option>
+            <% assets.forEach((asset) => { %>
+              <option value="<%= asset.id %>" <%= String(maintenance.asset_id) === String(asset.id) ? 'selected' : '' %>>
+                [<%= asset.asset_code %>] <%= asset.asset_name %> (Kondisi saat ini: <%= asset.condition_status %>)
+              </option>
+            <% }) %>
+          </select>
+        </div>
+
+        <div class="col-md-6">
+          <label for="maintenance_date" class="form-label">Tanggal Pemeliharaan <span class="text-danger">*</span></label>
+          <input type="date" class="form-control" id="maintenance_date" name="maintenance_date"
+                 value="<%= maintenance.maintenance_date || '' %>" required>
+        </div>
+
+        <div class="col-md-6">
+          <label for="status" class="form-label">Status Pengerjaan <span class="text-danger">*</span></label>
+          <select class="form-select" id="status" name="status" required>
+            <option value="Proses" <%= maintenance.status === 'Proses' ? 'selected' : '' %>>Proses (Aset menjadi Pemeliharaan)</option>
+            <option value="Selesai" <%= maintenance.status === 'Selesai' ? 'selected' : '' %>>Selesai (Aset kembali Baik)</option>
+          </select>
+        </div>
+
+        <div class="col-12">
+          <label for="issue_description" class="form-label">Keluhan / Temuan Masalah <span class="text-danger">*</span></label>
+          <textarea class="form-control" id="issue_description" name="issue_description" rows="3"
+                    placeholder="Jelaskan gejala kerusakan atau jadwal pengecekan berkala" required><%= maintenance.issue_description || '' %></textarea>
+        </div>
+
+        <div class="col-12">
+          <label for="action_taken" class="form-label">Tindakan Perbaikan / Penanganan</label>
+          <textarea class="form-control" id="action_taken" name="action_taken" rows="3"
+                    placeholder="Jelaskan langkah perbaikan atau komponen yang diganti"><%= maintenance.action_taken || '' %></textarea>
+        </div>
+      </div>
+
+      <div class="d-flex gap-2 mt-4">
+        <button type="submit" class="btn btn-primary">Simpan Log Pemeliharaan</button>
+        <a href="/maintenances" class="btn btn-outline-secondary">Batal</a>
+      </div>
+    </form>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>

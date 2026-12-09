@@ -1,0 +1,21 @@
+<%- include('../partials/header') %>
+<% if (currentUser) { %>
+  <%- include('../partials/sidebar') %>
+<% } else { %>
+  <main class="col-12 p-4">
+<% } %>
+
+<div class="card border-0 shadow-sm mx-auto my-4" style="max-width: 540px;">
+  <div class="card-body text-center p-5">
+    <h1 class="display-4 fw-bold text-secondary mb-2">404</h1>
+    <h5 class="fw-bold mb-2">Halaman Tidak Ditemukan</h5>
+    <p class="text-muted small mb-4">
+      Maaf, alamat URL yang Anda tuju tidak tersedia atau telah dipindahkan.
+    </p>
+    <a href="<%= currentUser ? '/dashboard' : '/login' %>" class="btn btn-primary btn-sm">
+      <%= currentUser ? 'Kembali ke Dashboard' : 'Kembali ke Halaman Login' %>
+    </a>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>
