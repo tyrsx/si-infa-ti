@@ -63,6 +63,10 @@ async function store(req, res) {
   const formData = req.body;
   try {
     await assetService.createAsset(formData);
+    req.session.flash = {
+      type: 'success',
+      message: `Aset TI "${formData.asset_code.trim().toUpperCase()} - ${formData.asset_name.trim()}" berhasil ditambahkan.`,
+    };
     return res.redirect('/assets');
   } catch (err) {
     console.error('Error saat menambah aset:', err);
@@ -111,6 +115,10 @@ async function update(req, res) {
   const formData = req.body;
   try {
     await assetService.updateAsset(id, formData);
+    req.session.flash = {
+      type: 'success',
+      message: `Data aset "${formData.asset_code.trim().toUpperCase()} - ${formData.asset_name.trim()}" berhasil diperbarui.`,
+    };
     return res.redirect('/assets');
   } catch (err) {
     console.error('Error saat memperbarui aset:', err);
@@ -131,11 +139,21 @@ async function update(req, res) {
 // Menghapus data aset (khusus Admin)
 async function destroy(req, res) {
   try {
+    const existing = await assetService.getAssetById(req.params.id);
     await assetService.deleteAsset(req.params.id);
+    const label = existing ? `${existing.asset_code} - ${existing.asset_name}` : 'Aset TI';
+    req.session.flash = {
+      type: 'success',
+      message: `Data aset "${label}" berhasil dihapus.`,
+    };
     return res.redirect('/assets');
   } catch (err) {
     console.error('Error saat menghapus aset:', err);
-    return res.status(500).send('Gagal menghapus data aset.');
+    req.session.flash = {
+      type: 'danger',
+      message: 'Gagal menghapus data aset.',
+    };
+    return res.redirect('/assets');
   }
 }
 

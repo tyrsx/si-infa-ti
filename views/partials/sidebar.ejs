@@ -1,25 +1,58 @@
-<aside class="col-md-3 col-lg-2 bg-white border-end min-vh-100 p-3">
-  <p class="text-muted small fw-bold text-uppercase mb-2">Menu Utama</p>
-  <ul class="nav flex-column gap-1">
-    <li class="nav-item">
-      <a class="nav-link text-dark" href="/dashboard">Dashboard</a>
-    </li>
-    <li class="nav-item">
-      <a class="nav-link text-dark" href="/locations">Lokasi / Ruangan</a>
-    </li>
-    <li class="nav-item">
-      <a class="nav-link text-dark" href="/assets">Aset Infrastruktur TI</a>
-    </li>
-    <li class="nav-item">
-      <a class="nav-link text-dark" href="/maintenances">Log Pemeliharaan</a>
-    </li>
-  </ul>
+<% const activePath = typeof currentPath !== 'undefined' ? currentPath : ''; %>
 
-  <hr>
+<div id="sidebarBackdrop" class="sidebar-backdrop"></div>
 
-  <form action="/logout" method="POST">
-    <button type="submit" class="btn btn-outline-danger btn-sm w-100">Logout</button>
-  </form>
+<aside id="appSidebar" class="app-sidebar">
+  <div>
+    <p class="sidebar-section-label text-muted-custom fw-bold text-uppercase px-2 mb-2">
+      Navigasi Utama
+    </p>
+    <ul class="nav flex-column gap-1">
+      <li class="nav-item">
+        <a class="sidebar-link <%= activePath.startsWith('/dashboard') ? 'active' : '' %>" href="/dashboard" title="Dashboard">
+          <i class="bi bi-grid-1x2-fill"></i>
+          <span class="sidebar-text">Dashboard</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="sidebar-link <%= activePath.startsWith('/locations') ? 'active' : '' %>" href="/locations" title="Lokasi & Ruangan">
+          <i class="bi bi-building"></i>
+          <span class="sidebar-text">Lokasi & Ruangan</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="sidebar-link <%= activePath.startsWith('/assets') ? 'active' : '' %>" href="/assets" title="Aset Infrastruktur TI">
+          <i class="bi bi-pc-display-horizontal"></i>
+          <span class="sidebar-text">Aset Infrastruktur TI</span>
+        </a>
+      </li>
+      <li class="nav-item">
+        <a class="sidebar-link <%= activePath.startsWith('/maintenances') ? 'active' : '' %>" href="/maintenances" title="Log Pemeliharaan">
+          <i class="bi bi-wrench-adjustable-circle"></i>
+          <span class="sidebar-text">Log Pemeliharaan</span>
+        </a>
+      </li>
+    </ul>
+  </div>
+
+  <div class="pt-3 border-top" style="border-color: var(--border-subtle) !important;">
+    <button type="button" class="btn-logout-soft" data-bs-toggle="modal" data-bs-target="#logoutConfirmModal" title="Logout">
+      <i class="bi bi-box-arrow-right"></i>
+      <span class="sidebar-text">Logout</span>
+    </button>
+  </div>
 </aside>
 
-<main class="col-md-9 col-lg-10 p-4">
+<div class="app-main-wrapper">
+  <main class="app-content">
+    <% if (typeof flash !== 'undefined' && flash) { %>
+      <div id="flashAlert"
+           class="alert alert-dismissible fade show d-flex align-items-center justify-content-between gap-2 py-2 px-3 mb-4 shadow-sm <%= flash.type === 'danger' ? 'flash-banner--danger' : 'flash-banner--success' %>"
+           role="alert">
+        <div class="d-flex align-items-center gap-2 small fw-semibold">
+          <i class="bi <%= flash.type === 'danger' ? 'bi-exclamation-octagon-fill' : 'bi-check-circle-fill' %> fs-6"></i>
+          <span><%= flash.message %></span>
+        </div>
+        <button type="button" class="btn-close btn-sm" data-bs-dismiss="alert" aria-label="Tutup"></button>
+      </div>
+    <% } %>

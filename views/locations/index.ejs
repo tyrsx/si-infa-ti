@@ -1,63 +1,74 @@
 <%- include('../partials/header') %>
 <%- include('../partials/sidebar') %>
 
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
   <div>
-    <h4 class="fw-bold mb-1">Modul 1: Lokasi & Ruangan TI</h4>
-    <p class="text-muted small mb-0">Daftar ruangan dan laboratorium penempatan infrastruktur TI kampus</p>
+    <h4 class="fw-bold mb-1">Lokasi & Ruangan TI</h4>
+    <p class="text-muted-custom small mb-0">Daftar ruangan dan laboratorium penempatan infrastruktur TI kampus</p>
   </div>
   <% if (currentUser && currentUser.role === 'admin') { %>
-    <a href="/locations/create" class="btn btn-primary btn-sm">+ Tambah Lokasi</a>
+    <a href="/locations/create" class="btn btn-teal btn-sm d-inline-flex align-items-center gap-2">
+      <i class="bi bi-plus-lg"></i>
+      <span>Tambah Lokasi</span>
+    </a>
   <% } %>
 </div>
 
-<div class="card border-0 shadow-sm">
-  <div class="card-body p-0">
-    <div class="table-responsive">
-      <table class="table table-hover align-middle mb-0">
-        <thead class="table-light">
-          <tr>
-            <th>Kode</th>
-            <th>Nama Ruangan / Lab</th>
-            <th>Gedung / Lokasi</th>
-            <th>Penanggung Jawab (PIC)</th>
-            <th class="text-center">Jumlah Aset</th>
-            <% if (currentUser && currentUser.role === 'admin') { %>
-              <th class="text-end">Aksi</th>
-            <% } %>
-          </tr>
-        </thead>
-        <tbody>
-          <% if (locations.length === 0) { %>
-            <tr>
-              <td colspan="<%= currentUser.role === 'admin' ? 6 : 5 %>" class="text-center text-muted py-4">
-                Belum ada data lokasi terdaftar.
-              </td>
-            </tr>
-          <% } else { %>
-            <% locations.forEach((loc) => { %>
-              <tr>
-                <td><span class="badge bg-dark"><%= loc.location_code %></span></td>
-                <td class="fw-semibold"><%= loc.location_name %></td>
-                <td><%= loc.building %></td>
-                <td><%= loc.pic_name || '-' %></td>
-                <td class="text-center">
-                  <span class="badge bg-info text-dark"><%= loc.asset_count %> unit</span>
-                </td>
-                <% if (currentUser && currentUser.role === 'admin') { %>
-                  <td class="text-end">
-                    <a href="/locations/<%= loc.id %>/edit" class="btn btn-sm btn-outline-warning">Edit</a>
-                    <form action="/locations/<%= loc.id %>/delete" method="POST" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus lokasi ini?');">
-                      <button type="submit" class="btn btn-sm btn-outline-danger">Hapus</button>
-                    </form>
-                  </td>
-                <% } %>
-              </tr>
-            <% }) %>
+<div class="card-modern overflow-hidden">
+  <div class="table-responsive">
+    <table class="table table-modern align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Kode</th>
+          <th>Nama Ruangan / Lab</th>
+          <th>Gedung / Lokasi</th>
+          <th>Penanggung Jawab (PIC)</th>
+          <th class="text-center">Jumlah Aset</th>
+          <% if (currentUser && currentUser.role === 'admin') { %>
+            <th class="text-end">Aksi</th>
           <% } %>
-        </tbody>
-      </table>
-    </div>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (locations.length === 0) { %>
+          <tr>
+            <td colspan="<%= currentUser && currentUser.role === 'admin' ? 6 : 5 %>" class="text-center text-muted-custom py-4">
+              Belum ada data lokasi terdaftar.
+            </td>
+          </tr>
+        <% } else { %>
+          <% locations.forEach((loc) => { %>
+            <tr>
+              <td><span class="badge-code"><%= loc.location_code %></span></td>
+              <td class="fw-semibold"><%= loc.location_name %></td>
+              <td><%= loc.building %></td>
+              <td class="text-muted-custom"><%= loc.pic_name || '-' %></td>
+              <td class="text-center">
+                <span class="badge rounded-pill bg-soft-teal text-teal px-3 py-1 fw-semibold">
+                  <%= loc.asset_count %> unit
+                </span>
+              </td>
+              <% if (currentUser && currentUser.role === 'admin') { %>
+                <td class="text-end text-nowrap">
+                  <a href="/locations/<%= loc.id %>/edit" class="btn btn-sm btn-action-edit me-1" title="Edit Lokasi">
+                    <i class="bi bi-pencil-square"></i> Edit
+                  </a>
+                  <button type="button"
+                          class="btn btn-sm btn-action-delete"
+                          title="Hapus Lokasi"
+                          data-bs-toggle="modal"
+                          data-bs-target="#deleteConfirmModal"
+                          data-action="/locations/<%= loc.id %>/delete"
+                          data-label="[<%= loc.location_code %>] <%= loc.location_name %>">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                </td>
+              <% } %>
+            </tr>
+          <% }) %>
+        <% } %>
+      </tbody>
+    </table>
   </div>
 </div>
 

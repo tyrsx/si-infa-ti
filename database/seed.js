@@ -17,13 +17,13 @@ async function seedDatabase() {
     const adminPasswordHash = await bcrypt.hash('admin123', 10);
     const userPasswordHash = await bcrypt.hash('user123', 10);
 
-    // 3. Mengisi data awal Users (1 Admin & 1 User)
+    // 3. Mengisi atau memperbarui data awal Users (1 Admin & 1 User)
     await pool.query(
       `INSERT INTO users (username, password_hash, full_name, role)
        VALUES 
-         ('admin', $1, 'Nasywa HH (Aslab TKITI)', 'admin'),
-         ('user', $2, 'Mahasiswa / Staf Kampus', 'user')
-       ON CONFLICT (username) DO NOTHING`,
+         ('admin', $1, 'Admin', 'admin'),
+         ('user', $2, 'User', 'user')
+       ON CONFLICT (username) DO UPDATE SET full_name = EXCLUDED.full_name`,
       [adminPasswordHash, userPasswordHash]
     );
 
@@ -31,8 +31,8 @@ async function seedDatabase() {
     await pool.query(
       `INSERT INTO locations (location_code, location_name, building, pic_name)
        VALUES
-         ('LAB-TKITI', 'Laboratorium TKITI', 'Gedung FTI Lt. 2', 'Koordinator Lab TKITI'),
-         ('R-SRV-01', 'Ruang Server Utama', 'Gedung FTI Lt. 1', 'Admin Jaringan FTI'),
+         ('LAB-NET-01', 'Laboratorium Jaringan & Sistem', 'Gedung FTI Lt. 2', 'Koordinator Lab TI'),
+         ('R-SRV-01', 'Ruang Server Utama', 'Gedung FTI Lt. 1', 'Admin Jaringan Kampus'),
          ('R-KUL-201', 'Ruang Kuliah 201', 'Gedung Kuliah Bersama Lt. 2', 'Staf Sarpras TI')
        ON CONFLICT (location_code) DO NOTHING`
     );
@@ -48,12 +48,12 @@ async function seedDatabase() {
     await pool.query(
       `INSERT INTO assets (asset_code, asset_name, category, brand_model, condition_status, location_id, notes)
        VALUES
-         ('TI-NET-001', 'Core Switch Lab TKITI', 'Jaringan', 'Cisco Catalyst 2960-X', 'Baik', $1, 'Switch utama rak jaringan lab'),
-         ('TI-SRV-001', 'Server Virtualisasi Proxmox', 'Komputer/Server', 'Dell PowerEdge R740', 'Baik', $2, 'Host VM praktikum dan tugas besar'),
+         ('TI-NET-001', 'Core Switch Laboratorium', 'Jaringan', 'Cisco Catalyst 2960-X', 'Baik', $1, 'Switch utama rak jaringan laboratorium'),
+         ('TI-SRV-001', 'Server Virtualisasi Proxmox', 'Komputer/Server', 'Dell PowerEdge R740', 'Baik', $2, 'Host VM praktikum dan layanan kampus'),
          ('TI-PC-004', 'PC Workstation Praktikum 04', 'Komputer/Server', 'Lenovo ThinkCentre M720', 'Pemeliharaan', $1, 'Sedang instalasi ulang OS Linux'),
          ('TI-MM-002', 'Proyektor Ruang Kelas', 'Multimedia', 'Epson EB-X500', 'Rusak', $3, 'Lampu proyektor redup dan perlu penggantian')
        ON CONFLICT (asset_code) DO NOTHING`,
-      [locMap['LAB-TKITI'], locMap['R-SRV-01'], locMap['R-KUL-201']]
+      [locMap['LAB-NET-01'], locMap['R-SRV-01'], locMap['R-KUL-201']]
     );
 
     // 6. Mengisi data dummy Log Pemeliharaan awal (jika tabel maintenances masih kosong)

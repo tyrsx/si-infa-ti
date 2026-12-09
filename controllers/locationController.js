@@ -29,6 +29,10 @@ async function store(req, res) {
   const { location_code, location_name, building, pic_name } = req.body;
   try {
     await locationService.createLocation({ location_code, location_name, building, pic_name });
+    req.session.flash = {
+      type: 'success',
+      message: `Data lokasi "${location_code.trim().toUpperCase()} - ${location_name.trim()}" berhasil ditambahkan.`,
+    };
     return res.redirect('/locations');
   } catch (err) {
     console.error('Error saat menambah lokasi:', err);
@@ -69,6 +73,10 @@ async function update(req, res) {
   const { location_code, location_name, building, pic_name } = req.body;
   try {
     await locationService.updateLocation(id, { location_code, location_name, building, pic_name });
+    req.session.flash = {
+      type: 'success',
+      message: `Data lokasi "${location_code.trim().toUpperCase()} - ${location_name.trim()}" berhasil diperbarui.`,
+    };
     return res.redirect('/locations');
   } catch (err) {
     console.error('Error saat memperbarui lokasi:', err);
@@ -87,11 +95,21 @@ async function update(req, res) {
 // Menghapus data lokasi (khusus Admin)
 async function destroy(req, res) {
   try {
+    const existing = await locationService.getLocationById(req.params.id);
     await locationService.deleteLocation(req.params.id);
+    const label = existing ? `${existing.location_code} - ${existing.location_name}` : 'Lokasi';
+    req.session.flash = {
+      type: 'success',
+      message: `Data lokasi "${label}" berhasil dihapus.`,
+    };
     return res.redirect('/locations');
   } catch (err) {
     console.error('Error saat menghapus lokasi:', err);
-    return res.status(500).send('Gagal menghapus data lokasi.');
+    req.session.flash = {
+      type: 'danger',
+      message: 'Gagal menghapus data lokasi.',
+    };
+    return res.redirect('/locations');
   }
 }
 

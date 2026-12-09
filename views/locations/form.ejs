@@ -3,45 +3,92 @@
 
 <div class="mb-4">
   <h4 class="fw-bold mb-1"><%= mode === 'create' ? 'Tambah Lokasi Baru' : 'Edit Data Lokasi' %></h4>
-  <p class="text-muted small mb-0">Lengkapi informasi ruangan atau laboratorium penempatan aset TI</p>
+  <p class="text-muted-custom small mb-0">Lengkapi informasi ruangan atau laboratorium penempatan aset TI</p>
 </div>
 
-<div class="card border-0 shadow-sm" style="max-width: 600px;">
-  <div class="card-body p-4">
-    <% if (error) { %>
-      <div class="alert alert-danger py-2 small"><%= error %></div>
-    <% } %>
+<div class="row g-4 align-items-start">
+  <!-- Kolom Utama Form -->
+  <div class="col-lg-8">
+    <div class="card-modern p-4">
+      <% if (error) { %>
+        <div class="alert alert-warning border-0 d-flex align-items-center gap-2 py-2 px-3 small mb-3" style="background-color: #FEF3C7; color: #92400E;">
+          <i class="bi bi-exclamation-triangle-fill"></i>
+          <span><%= error %></span>
+        </div>
+      <% } %>
 
-    <form action="<%= mode === 'create' ? '/locations' : '/locations/' + location.id + '/update' %>" method="POST">
-      <div class="mb-3">
-        <label for="location_code" class="form-label">Kode Lokasi <span class="text-danger">*</span></label>
-        <input type="text" class="form-control" id="location_code" name="location_code"
-               value="<%= location.location_code || '' %>" placeholder="Contoh: LAB-TKITI" required>
+      <form action="<%= mode === 'create' ? '/locations' : '/locations/' + location.id + '/update' %>" method="POST">
+        <div class="row g-3">
+          <div class="col-md-5">
+            <label for="location_code" class="form-label">Kode Lokasi <span class="text-teal">*</span></label>
+            <input type="text" class="form-control font-mono" id="location_code" name="location_code"
+                   value="<%= location.location_code || '' %>" placeholder="Contoh: LAB-NET-01" required>
+          </div>
+
+          <div class="col-md-7">
+            <label for="location_name" class="form-label">Nama Ruangan / Laboratorium <span class="text-teal">*</span></label>
+            <input type="text" class="form-control" id="location_name" name="location_name"
+                   value="<%= location.location_name || '' %>" placeholder="Contoh: Laboratorium Jaringan & Sistem" required>
+          </div>
+
+          <div class="col-md-6">
+            <label for="building" class="form-label">Gedung / Lantai <span class="text-teal">*</span></label>
+            <input type="text" class="form-control" id="building" name="building"
+                   value="<%= location.building || '' %>" placeholder="Contoh: Gedung FTI Lt. 2" required>
+          </div>
+
+          <div class="col-md-6">
+            <label for="pic_name" class="form-label">Penanggung Jawab (PIC)</label>
+            <input type="text" class="form-control" id="pic_name" name="pic_name"
+                   value="<%= location.pic_name || '' %>" placeholder="Contoh: Koordinator Lab TI">
+          </div>
+        </div>
+
+        <div class="d-flex gap-2 mt-4 pt-2 border-top" style="border-color: var(--border-subtle) !important;">
+          <button type="submit" class="btn btn-teal d-inline-flex align-items-center gap-2">
+            <i class="bi bi-check2-circle"></i>
+            <span>Simpan Data Lokasi</span>
+          </button>
+          <a href="/locations" class="btn btn-outline-secondary">Batal</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Kolom Panduan Kontekstual -->
+  <div class="col-lg-4">
+    <div class="card-modern p-4">
+      <div class="d-flex align-items-center gap-2 mb-3">
+        <div class="rounded-3 d-flex align-items-center justify-content-center bg-soft-teal text-teal" style="width: 36px; height: 36px;">
+          <i class="bi bi-info-circle-fill"></i>
+        </div>
+        <h6 class="fw-bold mb-0">Panduan Pengisian Lokasi</h6>
       </div>
 
-      <div class="mb-3">
-        <label for="location_name" class="form-label">Nama Ruangan / Laboratorium <span class="text-danger">*</span></label>
-        <input type="text" class="form-control" id="location_name" name="location_name"
-               value="<%= location.location_name || '' %>" placeholder="Contoh: Laboratorium TKITI" required>
-      </div>
-
-      <div class="mb-3">
-        <label for="building" class="form-label">Gedung / Lantai <span class="text-danger">*</span></label>
-        <input type="text" class="form-control" id="building" name="building"
-               value="<%= location.building || '' %>" placeholder="Contoh: Gedung FTI Lt. 2" required>
-      </div>
-
-      <div class="mb-4">
-        <label for="pic_name" class="form-label">Penanggung Jawab (PIC)</label>
-        <input type="text" class="form-control" id="pic_name" name="pic_name"
-               value="<%= location.pic_name || '' %>" placeholder="Contoh: Koordinator Lab TKITI">
-      </div>
-
-      <div class="d-flex gap-2">
-        <button type="submit" class="btn btn-primary">Simpan Data</button>
-        <a href="/locations" class="btn btn-outline-secondary">Batal</a>
-      </div>
-    </form>
+      <ul class="list-unstyled small text-muted-custom d-flex flex-column gap-3 mb-0">
+        <li class="d-flex gap-2">
+          <i class="bi bi-tag-fill text-teal mt-1"></i>
+          <div>
+            <strong class="text-dark d-block">Format Kode Lokasi</strong>
+            Gunakan kode singkat dan unik (otomatis huruf kapital), seperti <span class="font-mono text-teal">LAB-NET-01</span> atau <span class="font-mono text-teal">R-SRV-01</span>.
+          </div>
+        </li>
+        <li class="d-flex gap-2">
+          <i class="bi bi-diagram-3-fill text-teal mt-1"></i>
+          <div>
+            <strong class="text-dark d-block">Relasi dengan Aset TI</strong>
+            Setiap lokasi yang ditambahkan langsung tersedia pada pilihan penempatan perangkat di menu <strong>Aset Infrastruktur TI</strong>.
+          </div>
+        </li>
+        <li class="d-flex gap-2">
+          <i class="bi bi-shield-check text-teal mt-1"></i>
+          <div>
+            <strong class="text-dark d-block">Keamanan Penghapusan</strong>
+            Jika suatu lokasi dihapus, data aset di dalamnya tidak ikut terhapus dan status lokasinya otomatis menjadi <em>Belum ditempatkan</em>.
+          </div>
+        </li>
+      </ul>
+    </div>
   </div>
 </div>
 

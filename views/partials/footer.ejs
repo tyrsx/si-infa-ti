@@ -1,7 +1,134 @@
 </main>
+
+  <footer class="app-footer d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <span>&copy; 2026 <strong>SI-INFA TI</strong> — Sistem Informasi Inventaris Infrastruktur TI Kampus</span>
+    <span>Hak Cipta Dilindungi</span>
+  </footer>
+</div>
+</div>
+
+<% if (currentUser) { %>
+<!-- Modal Konfirmasi Logout -->
+<div class="modal fade" id="logoutConfirmModal" tabindex="-1" aria-labelledby="logoutConfirmModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" style="max-width: 420px;">
+    <div class="modal-content border-0 shadow" style="border-radius: 14px;">
+      <div class="modal-body p-4 text-center">
+        <div class="mx-auto mb-3 d-inline-flex align-items-center justify-content-center rounded-circle"
+             style="width: 56px; height: 56px; background-color: #FEE2E2; color: #B91C1C; font-size: 1.5rem;">
+          <i class="bi bi-box-arrow-right"></i>
+        </div>
+        <h5 class="fw-bold mb-2" id="logoutConfirmModalLabel">Keluar Sesi</h5>
+        <p class="text-muted-custom small mb-4">
+          Yakin ingin meninggalkan halaman dan keluar dari sesi saat ini?
+        </p>
+        <div class="d-flex justify-content-center gap-2">
+          <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal" style="border-radius: 8px;">
+            Tidak
+          </button>
+          <form action="/logout" method="POST" class="d-inline">
+            <button type="submit" class="btn btn-danger px-4 fw-semibold" style="border-radius: 8px;">
+              Ya, Logout
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
   </div>
 </div>
 
+<!-- Modal Konfirmasi Hapus Reusable -->
+<div class="modal fade" id="deleteConfirmModal" tabindex="-1" aria-labelledby="deleteConfirmModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered" style="max-width: 440px;">
+    <div class="modal-content border-0 shadow" style="border-radius: 14px;">
+      <div class="modal-body p-4 text-center">
+        <div class="mx-auto mb-3 d-inline-flex align-items-center justify-content-center rounded-circle"
+             style="width: 56px; height: 56px; background-color: #FEE2E2; color: #B91C1C; font-size: 1.5rem;">
+          <i class="bi bi-trash3-fill"></i>
+        </div>
+        <h5 class="fw-bold mb-2" id="deleteConfirmModalLabel">Hapus Data</h5>
+        <p class="text-muted-custom small mb-2">
+          Apakah Anda yakin ingin menghapus data berikut?
+        </p>
+        <div class="p-2 px-3 rounded-3 mb-4 small fw-semibold" style="background-color: #F8FAFC; border: 1px solid var(--border-subtle); color: var(--text-primary);">
+          <span id="deleteTargetLabel">-</span>
+        </div>
+        <div class="d-flex justify-content-center gap-2">
+          <button type="button" class="btn btn-outline-secondary px-4" data-bs-dismiss="modal" style="border-radius: 8px;">
+            Tidak
+          </button>
+          <form id="deleteConfirmForm" action="" method="POST" class="d-inline">
+            <button type="submit" class="btn btn-danger px-4 fw-semibold" style="border-radius: 8px;">
+              Ya, Hapus
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+<% } %>
+
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+  (function () {
+    const STORAGE_KEY = 'si_infa_sidebar_collapsed';
+    const toggleBtn = document.getElementById('sidebarToggleBtn');
+    const backdrop = document.getElementById('sidebarBackdrop');
+    const body = document.body;
+    const html = document.documentElement;
+
+    // Sinkronkan class init ke body saat halaman selesai dimuat
+    if (html.classList.contains('sidebar-collapsed-init')) {
+      body.classList.add('sidebar-collapsed');
+      html.classList.remove('sidebar-collapsed-init');
+    }
+
+    if (toggleBtn) {
+      toggleBtn.addEventListener('click', function () {
+        if (window.innerWidth >= 992) {
+          const isCollapsed = body.classList.toggle('sidebar-collapsed');
+          try {
+            localStorage.setItem(STORAGE_KEY, isCollapsed ? 'true' : 'false');
+          } catch (e) {}
+        } else {
+          body.classList.toggle('sidebar-mobile-open');
+        }
+      });
+    }
+
+    if (backdrop) {
+      backdrop.addEventListener('click', function () {
+        body.classList.remove('sidebar-mobile-open');
+      });
+    }
+
+    // Inisialisasi Modal Konfirmasi Hapus Reusable
+    const deleteModalEl = document.getElementById('deleteConfirmModal');
+    if (deleteModalEl) {
+      deleteModalEl.addEventListener('show.bs.modal', function (event) {
+        const triggerBtn = event.relatedTarget;
+        if (!triggerBtn) return;
+
+        const actionUrl = triggerBtn.getAttribute('data-action');
+        const targetLabel = triggerBtn.getAttribute('data-label') || 'Item terpilih';
+
+        const formEl = document.getElementById('deleteConfirmForm');
+        const labelEl = document.getElementById('deleteTargetLabel');
+
+        if (formEl && actionUrl) formEl.setAttribute('action', actionUrl);
+        if (labelEl) labelEl.textContent = targetLabel;
+      });
+    }
+
+    // Auto-dismiss notifikasi flash setelah 4,5 detik
+    const flashAlertEl = document.getElementById('flashAlert');
+    if (flashAlertEl && typeof bootstrap !== 'undefined') {
+      setTimeout(function () {
+        const bsAlert = bootstrap.Alert.getOrCreateInstance(flashAlertEl);
+        bsAlert.close();
+      }, 4500);
+    }
+  })();
+</script>
 </body>
 </html>

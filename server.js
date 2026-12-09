@@ -39,8 +39,14 @@ app.use(
   })
 );
 
-// Menyediakan data currentUser untuk seluruh template EJS
+// Menyediakan data currentUser, currentPath, dan notifikasi flash sekali tampil ke seluruh EJS
 app.use(attachUserToViews);
+app.use((req, res, next) => {
+  res.locals.currentPath = req.path;
+  res.locals.flash = req.session.flash || null;
+  delete req.session.flash;
+  next();
+});
 
 // Pengalihan halaman utama berdasarkan status login
 app.get('/', (req, res) => {

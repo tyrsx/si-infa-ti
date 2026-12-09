@@ -1,106 +1,119 @@
 <%- include('../partials/header') %>
 <%- include('../partials/sidebar') %>
 
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
   <div>
     <h4 class="fw-bold mb-1">Detail Aset Infrastruktur TI</h4>
-    <p class="text-muted small mb-0">Informasi spesifikasi, penempatan, dan riwayat pemeliharaan perangkat</p>
+    <p class="text-muted-custom small mb-0">Informasi spesifikasi, penempatan, dan riwayat pemeliharaan perangkat</p>
   </div>
   <div class="d-flex gap-2">
     <% if (currentUser && currentUser.role === 'admin') { %>
-      <a href="/assets/<%= asset.id %>/edit" class="btn btn-warning btn-sm">Edit Aset</a>
+      <a href="/assets/<%= asset.id %>/edit" class="btn btn-action-edit btn-sm d-inline-flex align-items-center gap-1 px-3">
+        <i class="bi bi-pencil-square"></i>
+        <span>Edit Aset</span>
+      </a>
     <% } %>
-    <a href="/assets" class="btn btn-outline-secondary btn-sm">Kembali ke Daftar</a>
+    <a href="/assets" class="btn btn-outline-secondary btn-sm d-inline-flex align-items-center gap-1">
+      <i class="bi bi-arrow-left"></i>
+      <span>Kembali ke Daftar</span>
+    </a>
   </div>
 </div>
 
-<div class="card border-0 shadow-sm mb-4">
-  <div class="card-body">
-    <div class="row g-3">
-      <div class="col-md-6">
-        <p class="text-muted small mb-1">Kode Aset</p>
-        <p class="fw-bold mb-0"><%= asset.asset_code %></p>
-      </div>
-      <div class="col-md-6">
-        <p class="text-muted small mb-1">Status Kondisi</p>
-        <% if (asset.condition_status === 'Baik') { %>
-          <span class="badge bg-success">Baik</span>
-        <% } else if (asset.condition_status === 'Pemeliharaan') { %>
-          <span class="badge bg-warning text-dark">Pemeliharaan</span>
+<div class="card-modern p-4 mb-4">
+  <div class="row g-4">
+    <div class="col-md-6">
+      <p class="text-muted-custom small mb-1">Kode Aset</p>
+      <span class="badge-code fs-6"><%= asset.asset_code %></span>
+    </div>
+    <div class="col-md-6">
+      <p class="text-muted-custom small mb-1">Status Kondisi</p>
+      <% if (asset.condition_status === 'Baik') { %>
+        <span class="badge rounded-pill px-3 py-1 badge-status-good">
+          <i class="bi bi-check-circle-fill me-1"></i>Baik
+        </span>
+      <% } else if (asset.condition_status === 'Pemeliharaan') { %>
+        <span class="badge rounded-pill px-3 py-1 badge-status-warn">
+          <i class="bi bi-tools me-1"></i>Pemeliharaan
+        </span>
+      <% } else { %>
+        <span class="badge rounded-pill px-3 py-1 badge-status-bad">
+          <i class="bi bi-x-circle-fill me-1"></i>Rusak
+        </span>
+      <% } %>
+    </div>
+    <div class="col-md-6">
+      <p class="text-muted-custom small mb-1">Nama Perangkat</p>
+      <p class="fw-bold mb-0"><%= asset.asset_name %></p>
+    </div>
+    <div class="col-md-6">
+      <p class="text-muted-custom small mb-1">Merk / Model</p>
+      <p class="mb-0"><%= asset.brand_model || '-' %></p>
+    </div>
+    <div class="col-md-6">
+      <p class="text-muted-custom small mb-1">Kategori</p>
+      <p class="mb-0"><%= asset.category %></p>
+    </div>
+    <div class="col-md-6">
+      <p class="text-muted-custom small mb-1">Lokasi Penempatan</p>
+      <p class="mb-0">
+        <% if (asset.location_name) { %>
+          <span class="font-mono text-teal fw-semibold"><%= asset.location_code %></span> — <%= asset.location_name %> (<%= asset.building %>)
         <% } else { %>
-          <span class="badge bg-danger">Rusak</span>
+          <span class="text-muted-custom">Belum ditempatkan</span>
         <% } %>
-      </div>
-      <div class="col-md-6">
-        <p class="text-muted small mb-1">Nama Perangkat</p>
-        <p class="fw-semibold mb-0"><%= asset.asset_name %></p>
-      </div>
-      <div class="col-md-6">
-        <p class="text-muted small mb-1">Merk / Model</p>
-        <p class="mb-0"><%= asset.brand_model || '-' %></p>
-      </div>
-      <div class="col-md-6">
-        <p class="text-muted small mb-1">Kategori</p>
-        <p class="mb-0"><%= asset.category %></p>
-      </div>
-      <div class="col-md-6">
-        <p class="text-muted small mb-1">Lokasi Penempatan</p>
-        <p class="mb-0">
-          <% if (asset.location_name) { %>
-            <%= asset.location_code %> — <%= asset.location_name %> (<%= asset.building %>)
-          <% } else { %>
-            <span class="text-muted">Belum ditempatkan</span>
-          <% } %>
-        </p>
-      </div>
-      <div class="col-12">
-        <p class="text-muted small mb-1">Catatan Teknis</p>
-        <p class="mb-0"><%= asset.notes || '-' %></p>
+      </p>
+    </div>
+    <div class="col-12">
+      <p class="text-muted-custom small mb-1">Catatan Teknis</p>
+      <div class="p-3 rounded-3" style="background-color: #F8FAFC; border: 1px solid var(--border-subtle);">
+        <p class="mb-0 small"><%= asset.notes || 'Tidak ada catatan tambahan.' %></p>
       </div>
     </div>
   </div>
 </div>
 
 <!-- Riwayat Pemeliharaan Terkait Aset -->
-<div class="card border-0 shadow-sm">
-  <div class="card-header bg-white py-3">
+<div class="card-modern overflow-hidden">
+  <div class="bg-white px-4 py-3 border-bottom d-flex align-items-center gap-2" style="border-color: var(--border-subtle) !important;">
+    <i class="bi bi-wrench-adjustable text-teal"></i>
     <h6 class="fw-bold mb-0">Riwayat Pemeliharaan Perangkat Ini</h6>
   </div>
-  <div class="card-body p-0">
-    <div class="table-responsive">
-      <table class="table table-hover align-middle mb-0">
-        <thead class="table-light">
+  <div class="table-responsive">
+    <table class="table table-modern align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Tanggal</th>
+          <th>Keluhan / Masalah</th>
+          <th>Tindakan Perbaikan</th>
+          <th>Status</th>
+          <th>PIC</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (maintenances.length === 0) { %>
           <tr>
-            <th>Tanggal</th>
-            <th>Keluhan / Masalah</th>
-            <th>Tindakan Perbaikan</th>
-            <th>Status</th>
-            <th>PIC</th>
+            <td colspan="5" class="text-center text-muted-custom py-4">Belum ada riwayat pemeliharaan untuk aset ini.</td>
           </tr>
-        </thead>
-        <tbody>
-          <% if (maintenances.length === 0) { %>
+        <% } else { %>
+          <% maintenances.forEach((m) => { %>
             <tr>
-              <td colspan="5" class="text-center text-muted py-4">Belum ada riwayat pemeliharaan untuk aset ini.</td>
+              <td class="text-nowrap text-muted-custom"><%= m.maintenance_date %></td>
+              <td><%= m.issue_description %></td>
+              <td><%= m.action_taken || '-' %></td>
+              <td>
+                <% if (m.status === 'Selesai') { %>
+                  <span class="badge rounded-pill px-3 py-1 badge-status-good">Selesai</span>
+                <% } else { %>
+                  <span class="badge rounded-pill px-3 py-1 badge-status-warn">Proses</span>
+                <% } %>
+              </td>
+              <td class="text-muted-custom"><%= m.pic_name || '-' %></td>
             </tr>
-          <% } else { %>
-            <% maintenances.forEach((m) => { %>
-              <tr>
-                <td><%= m.maintenance_date %></td>
-                <td><%= m.issue_description %></td>
-                <td><%= m.action_taken || '-' %></td>
-                <td>
-                  <span class="badge <%= m.status === 'Selesai' ? 'bg-success' : 'bg-warning text-dark' %>">
-                    <%= m.status %>
-                  </span>
-                </td>
-                <td><%= m.pic_name || '-' %></td>
-              </tr>
-            <% }) %>
-          <% } %>
-        </tbody>
-      </table>
-    </div>
+          <% }) %>
+        <% } %>
+      </tbody>
+    </table>
   </div>
 </div>
 

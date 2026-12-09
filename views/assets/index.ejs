@@ -1,110 +1,135 @@
 <%- include('../partials/header') %>
 <%- include('../partials/sidebar') %>
 
-<div class="d-flex justify-content-between align-items-center mb-4">
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
   <div>
-    <h4 class="fw-bold mb-1">Modul 2: Aset Infrastruktur TI</h4>
-    <p class="text-muted small mb-0">Inventaris perangkat jaringan, komputer/server, multimedia, dan peripheral kampus</p>
+    <h4 class="fw-bold mb-1">Aset Infrastruktur TI</h4>
+    <p class="text-muted-custom small mb-0">Inventaris perangkat jaringan, komputer/server, multimedia, dan peripheral kampus</p>
   </div>
   <% if (currentUser && currentUser.role === 'admin') { %>
-    <a href="/assets/create" class="btn btn-primary btn-sm">+ Tambah Aset TI</a>
+    <a href="/assets/create" class="btn btn-teal btn-sm d-inline-flex align-items-center gap-2">
+      <i class="bi bi-plus-lg"></i>
+      <span>Tambah Aset TI</span>
+    </a>
   <% } %>
 </div>
 
 <!-- Form Pencarian dan Filter -->
-<div class="card border-0 shadow-sm mb-3">
-  <div class="card-body py-3">
-    <form action="/assets" method="GET" class="row g-2 align-items-center">
-      <div class="col-md-4">
-        <input type="text" class="form-control form-control-sm" name="search"
+<div class="card-modern p-3 mb-3">
+  <form action="/assets" method="GET" class="row g-2 align-items-center">
+    <div class="col-md-4">
+      <div class="input-group input-group-sm">
+        <span class="input-group-text bg-white"><i class="bi bi-search text-muted-custom"></i></span>
+        <input type="text" class="form-control" name="search"
                value="<%= filters.search %>" placeholder="Cari kode atau nama perangkat...">
       </div>
-      <div class="col-md-3">
-        <select name="status" class="form-select form-select-sm">
-          <option value="">-- Semua Kondisi --</option>
-          <option value="Baik" <%= filters.status === 'Baik' ? 'selected' : '' %>>Baik</option>
-          <option value="Pemeliharaan" <%= filters.status === 'Pemeliharaan' ? 'selected' : '' %>>Pemeliharaan</option>
-          <option value="Rusak" <%= filters.status === 'Rusak' ? 'selected' : '' %>>Rusak</option>
-        </select>
-      </div>
-      <div class="col-md-3">
-        <select name="location_id" class="form-select form-select-sm">
-          <option value="">-- Semua Lokasi --</option>
-          <% locations.forEach((loc) => { %>
-            <option value="<%= loc.id %>" <%= String(filters.location_id) === String(loc.id) ? 'selected' : '' %>>
-              <%= loc.location_code %> - <%= loc.location_name %>
-            </option>
-          <% }) %>
-        </select>
-      </div>
-      <div class="col-md-2 d-flex gap-1">
-        <button type="submit" class="btn btn-dark btn-sm w-100">Filter</button>
-        <a href="/assets" class="btn btn-outline-secondary btn-sm">Reset</a>
-      </div>
-    </form>
-  </div>
+    </div>
+    <div class="col-md-3">
+      <select name="status" class="form-select form-select-sm">
+        <option value="">-- Semua Kondisi --</option>
+        <option value="Baik" <%= filters.status === 'Baik' ? 'selected' : '' %>>Baik</option>
+        <option value="Pemeliharaan" <%= filters.status === 'Pemeliharaan' ? 'selected' : '' %>>Pemeliharaan</option>
+        <option value="Rusak" <%= filters.status === 'Rusak' ? 'selected' : '' %>>Rusak</option>
+      </select>
+    </div>
+    <div class="col-md-3">
+      <select name="location_id" class="form-select form-select-sm">
+        <option value="">-- Semua Lokasi --</option>
+        <% locations.forEach((loc) => { %>
+          <option value="<%= loc.id %>" <%= String(filters.location_id) === String(loc.id) ? 'selected' : '' %>>
+            <%= loc.location_code %> - <%= loc.location_name %>
+          </option>
+        <% }) %>
+      </select>
+    </div>
+    <div class="col-md-2 d-flex gap-1">
+      <button type="submit" class="btn btn-teal btn-sm w-100">Filter</button>
+      <a href="/assets" class="btn btn-outline-secondary btn-sm" title="Reset Filter">
+        <i class="bi bi-arrow-counterclockwise"></i>
+      </a>
+    </div>
+  </form>
 </div>
 
 <!-- Tabel Daftar Aset -->
-<div class="card border-0 shadow-sm">
-  <div class="card-body p-0">
-    <div class="table-responsive">
-      <table class="table table-hover align-middle mb-0">
-        <thead class="table-light">
+<div class="card-modern overflow-hidden">
+  <div class="table-responsive">
+    <table class="table table-modern align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Kode Aset</th>
+          <th>Nama Perangkat</th>
+          <th>Kategori</th>
+          <th>Lokasi Penempatan</th>
+          <th>Kondisi</th>
+          <th class="text-end">Aksi</th>
+        </tr>
+      </thead>
+      <tbody>
+        <% if (assets.length === 0) { %>
           <tr>
-            <th>Kode Aset</th>
-            <th>Nama Perangkat</th>
-            <th>Kategori</th>
-            <th>Lokasi Penempatan</th>
-            <th>Kondisi</th>
-            <th class="text-end">Aksi</th>
+            <td colspan="6" class="text-center text-muted-custom py-4">Tidak ada data aset yang sesuai.</td>
           </tr>
-        </thead>
-        <tbody>
-          <% if (assets.length === 0) { %>
+        <% } else { %>
+          <% assets.forEach((item) => { %>
             <tr>
-              <td colspan="6" class="text-center text-muted py-4">Tidak ada data aset yang sesuai.</td>
+              <td><span class="badge-code"><%= item.asset_code %></span></td>
+              <td>
+                <div class="fw-semibold"><%= item.asset_name %></div>
+                <div class="small text-muted-custom"><%= item.brand_model || '-' %></div>
+              </td>
+              <td>
+                <span class="badge rounded-pill bg-light text-dark border fw-normal px-2 py-1">
+                  <%= item.category %>
+                </span>
+              </td>
+              <td>
+                <% if (item.location_name) { %>
+                  <span class="small fw-semibold font-mono text-teal"><%= item.location_code %></span>
+                  <span class="small text-muted-custom d-block"><%= item.location_name %></span>
+                <% } else { %>
+                  <span class="text-muted-custom small">Belum ditempatkan</span>
+                <% } %>
+              </td>
+              <td>
+                <% if (item.condition_status === 'Baik') { %>
+                  <span class="badge rounded-pill px-3 py-1 badge-status-good">
+                    <i class="bi bi-check-circle-fill me-1"></i>Baik
+                  </span>
+                <% } else if (item.condition_status === 'Pemeliharaan') { %>
+                  <span class="badge rounded-pill px-3 py-1 badge-status-warn">
+                    <i class="bi bi-tools me-1"></i>Pemeliharaan
+                  </span>
+                <% } else { %>
+                  <span class="badge rounded-pill px-3 py-1 badge-status-bad">
+                    <i class="bi bi-x-circle-fill me-1"></i>Rusak
+                  </span>
+                <% } %>
+              </td>
+              <td class="text-end text-nowrap">
+                <a href="/assets/<%= item.id %>" class="btn btn-sm btn-action-detail me-1" title="Detail Aset">
+                  <i class="bi bi-eye"></i> Detail
+                </a>
+                <% if (currentUser && currentUser.role === 'admin') { %>
+                  <a href="/assets/<%= item.id %>/edit" class="btn btn-sm btn-action-edit me-1" title="Edit Aset">
+                    <i class="bi bi-pencil-square"></i> Edit
+                  </a>
+                  <button type="button"
+                          class="btn btn-sm btn-action-delete"
+                          title="Hapus Aset"
+                          data-bs-toggle="modal"
+                          data-bs-target="#deleteConfirmModal"
+                          data-action="/assets/<%= item.id %>/delete"
+                          data-label="[<%= item.asset_code %>] <%= item.asset_name %>">
+                    <i class="bi bi-trash"></i>
+                  </button>
+                <% } %>
+              </td>
             </tr>
-          <% } else { %>
-            <% assets.forEach((item) => { %>
-              <tr>
-                <td><span class="badge bg-dark"><%= item.asset_code %></span></td>
-                <td>
-                  <div class="fw-semibold"><%= item.asset_name %></div>
-                  <div class="small text-muted"><%= item.brand_model || '-' %></div>
-                </td>
-                <td><%= item.category %></td>
-                <td>
-                  <% if (item.location_name) { %>
-                    <span class="small fw-semibold"><%= item.location_code %></span> - <span class="small"><%= item.location_name %></span>
-                  <% } else { %>
-                    <span class="text-muted small">Belum ditempatkan</span>
-                  <% } %>
-                </td>
-                <td>
-                  <% if (item.condition_status === 'Baik') { %>
-                    <span class="badge bg-success">Baik</span>
-                  <% } else if (item.condition_status === 'Pemeliharaan') { %>
-                    <span class="badge bg-warning text-dark">Pemeliharaan</span>
-                  <% } else { %>
-                    <span class="badge bg-danger">Rusak</span>
-                  <% } %>
-                </td>
-                <td class="text-end">
-                  <a href="/assets/<%= item.id %>" class="btn btn-sm btn-outline-info">Detail</a>
-                  <% if (currentUser && currentUser.role === 'admin') { %>
-                    <a href="/assets/<%= item.id %>/edit" class="btn btn-sm btn-outline-warning">Edit</a>
-                    <form action="/assets/<%= item.id %>/delete" method="POST" class="d-inline" onsubmit="return confirm('Yakin ingin menghapus aset ini?');">
-                      <button type="submit" class="btn btn-sm btn-outline-danger">Hapus</button>
-                    </form>
-                  <% } %>
-                </td>
-              </tr>
-            <% }) %>
-          <% } %>
-        </tbody>
-      </table>
-    </div>
+          <% }) %>
+        <% } %>
+      </tbody>
+    </table>
   </div>
 </div>
 

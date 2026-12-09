@@ -42,6 +42,10 @@ async function store(req, res) {
 
   try {
     await maintenanceService.createMaintenance(formData, userId);
+    req.session.flash = {
+      type: 'success',
+      message: `Log pemeliharaan baru (status: ${formData.status}) berhasil dicatat dan kondisi aset disinkronkan.`,
+    };
     return res.redirect('/maintenances');
   } catch (err) {
     console.error('Error saat menyimpan log pemeliharaan:', err);
@@ -88,6 +92,10 @@ async function update(req, res) {
 
   try {
     await maintenanceService.updateMaintenance(id, formData);
+    req.session.flash = {
+      type: 'success',
+      message: `Log pemeliharaan berhasil diperbarui (status: ${formData.status}) dan kondisi aset disinkronkan.`,
+    };
     return res.redirect('/maintenances');
   } catch (err) {
     console.error('Error saat memperbarui log pemeliharaan:', err);
@@ -106,10 +114,18 @@ async function update(req, res) {
 async function destroy(req, res) {
   try {
     await maintenanceService.deleteMaintenance(req.params.id);
+    req.session.flash = {
+      type: 'success',
+      message: 'Catatan log pemeliharaan berhasil dihapus.',
+    };
     return res.redirect('/maintenances');
   } catch (err) {
     console.error('Error saat menghapus log pemeliharaan:', err);
-    return res.status(500).send('Gagal menghapus catatan pemeliharaan.');
+    req.session.flash = {
+      type: 'danger',
+      message: 'Gagal menghapus catatan pemeliharaan.',
+    };
+    return res.redirect('/maintenances');
   }
 }
 
