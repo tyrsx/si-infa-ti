@@ -1,0 +1,17 @@
+<%- include('../partials/header') %>
+<%- include('../partials/sidebar') %>
+
+<div class="card border-0 shadow-sm">
+  <div class="card-body">
+    <h5 class="card-title mb-2">Selamat Datang di SI-INFA TI</h5>
+    <p class="text-muted mb-3">
+      Anda berhasil login sebagai <strong><%= currentUser.full_name %></strong>
+      dengan hak akses <span class="badge bg-info text-dark text-uppercase"><%= currentUser.role %></span>.
+    </p>
+    <p class="small text-secondary mb-0">
+      Tahap 3A (Koneksi PostgreSQL, Seeder, Autentikasi Hash, & Middleware Peran) telah aktif.
+    </p>
+  </div>
+</div>
+
+<%- include('../partials/footer') %>
