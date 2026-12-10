@@ -33,7 +33,7 @@ async function store(req, res) {
       type: 'success',
       message: `Data lokasi "${location_code.trim().toUpperCase()} - ${location_name.trim()}" berhasil ditambahkan.`,
     };
-    return res.redirect('/locations');
+    return req.session.save(() => res.redirect('/locations'));
   } catch (err) {
     console.error('Error saat menambah lokasi:', err);
     const errorMsg = err.code === '23505'
@@ -77,7 +77,7 @@ async function update(req, res) {
       type: 'success',
       message: `Data lokasi "${location_code.trim().toUpperCase()} - ${location_name.trim()}" berhasil diperbarui.`,
     };
-    return res.redirect('/locations');
+    return req.session.save(() => res.redirect('/locations'));
   } catch (err) {
     console.error('Error saat memperbarui lokasi:', err);
     const errorMsg = err.code === '23505'
@@ -102,14 +102,14 @@ async function destroy(req, res) {
       type: 'success',
       message: `Data lokasi "${label}" berhasil dihapus.`,
     };
-    return res.redirect('/locations');
+    return req.session.save(() => res.redirect('/locations'));
   } catch (err) {
     console.error('Error saat menghapus lokasi:', err);
     req.session.flash = {
       type: 'danger',
       message: 'Gagal menghapus data lokasi.',
     };
-    return res.redirect('/locations');
+    return req.session.save(() => res.redirect('/locations'));
   }
 }
 
